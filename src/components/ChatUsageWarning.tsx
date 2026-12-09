@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { X } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
-import { AllowanceBar, useSubscription } from "@libertai/auth";
+import { AllowanceBar, isPaygPlan, useSubscription } from "@libertai/auth";
 import { Button } from "@libertai/ui/button";
 
 // Warn once a window crosses this share of its allowance — early enough to act before the
@@ -20,7 +20,8 @@ export function ChatUsageWarning() {
 	const { data: sub } = useSubscription();
 	const [dismissedFor, setDismissedFor] = useState<string | null>(null);
 
-	if (!sub) return null;
+	// Payg accounts have no allowance windows to run low on.
+	if (!sub || isPaygPlan(sub.tier)) return null;
 
 	// Whichever window is closest to its cap binds first.
 	const binding = [

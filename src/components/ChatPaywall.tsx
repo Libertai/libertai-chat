@@ -1,6 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useSubscription } from "@libertai/auth";
 import { Button } from "@libertai/ui/button";
+import { paywallKind } from "@/utils/paywall";
 
 function resetsLabel(resetsAt?: string | null): string {
 	if (!resetsAt) return "soon";
@@ -16,6 +17,7 @@ function resetsLabel(resetsAt?: string | null): string {
 export function ChatPaywall() {
 	const navigate = useNavigate();
 	const { data: subscription } = useSubscription();
+	const kind = paywallKind(subscription);
 
 	// Surface the limit that actually caused the block. A block needs only ONE window exhausted, so
 	// "weekly resets…" is wrong when it's the 5-hour window that's full. If the weekly window is the
@@ -28,6 +30,33 @@ export function ChatPaywall() {
 	const resets = resetsLabel(
 		bindingWindowIsWeekly ? subscription?.weekly_resets_at : subscription?.window_5h_resets_at,
 	);
+
+	if (kind === "payg_no_credits") {
+		return (
+			<div className="mx-auto mb-3 max-w-3xl rounded-xl border border-border bg-card/60 p-4">
+				<p className="text-sm font-medium">You're out of credits.</p>
+				<p className="mt-1 text-sm text-muted-foreground">Top up to keep chatting.</p>
+				<div className="mt-3 flex gap-2">
+					<Button size="sm" onClick={() => navigate({ to: "/top-up" })}>
+						Top up credits
+					</Button>
+				</div>
+			</div>
+		);
+	}
+	if (kind === "payg_cap") {
+		return (
+			<div className="mx-auto mb-3 max-w-3xl rounded-xl border border-border bg-card/60 p-4">
+				<p className="text-sm font-medium">You've reached your monthly credit limit.</p>
+				<p className="mt-1 text-sm text-muted-foreground">Raise it in Usage to keep chatting.</p>
+				<div className="mt-3 flex gap-2">
+					<Button size="sm" onClick={() => navigate({ to: "/usage" })}>
+						Go to Usage
+					</Button>
+				</div>
+			</div>
+		);
+	}
 
 	return (
 		<div className="mx-auto mb-3 max-w-3xl rounded-xl border border-border bg-card/60 p-4">
