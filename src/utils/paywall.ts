@@ -1,4 +1,9 @@
 import type { SubscriptionResponse } from "@libertai/inference-sdk";
+// Direct path, not the @libertai/auth barrel: tests resolve only the `@` alias.
+import { isPaygPlan } from "@/shared/auth/plan";
+
+// Mirrors the backend PREPAID_MIN: below it the balance cannot cover a call.
+const PREPAID_MIN = 0.02;
 
 /**
  * Whether the authenticated user is walled: the gateway has no path left for the next call
@@ -24,4 +29,13 @@ export function isAnonLimitError(error: unknown): boolean {
 	if (!error || typeof error !== "object") return false;
 	const e = error as { status?: number; response?: { status?: number } };
 	return (e.status ?? e.response?.status) === 429;
+}
+
+/** Why a walled user is walled, for the paywall copy: payg accounts have no plan to wait on, and
+ * a payg account still holding balance is stopped by its monthly spend cap. */
+export function paywallKind(
+	subscription: SubscriptionResponse | undefined | null,
+): "payg_no_credits" | "payg_cap" | "plan" {
+	if (!subscription || !isPaygPlan(subscription.tier)) return "plan";
+	return (subscription.prepaid_balance ?? 0) >= PREPAID_MIN ? "payg_cap" : "payg_no_credits";
 }

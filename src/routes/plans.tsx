@@ -1,5 +1,12 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { PlansSection, TransactionHistory, UsageCreditsCard, useAccountStore, useSubscription } from "@libertai/auth";
+import { createFileRoute, Navigate, useNavigate } from "@tanstack/react-router";
+import {
+	isPaygPlan,
+	PlansSection,
+	TransactionHistory,
+	UsageCreditsCard,
+	useAccountStore,
+	useSubscription,
+} from "@libertai/auth";
 
 export const Route = createFileRoute("/plans")({
 	component: Plans,
@@ -8,7 +15,11 @@ export const Route = createFileRoute("/plans")({
 function Plans() {
 	const navigate = useNavigate();
 	const isAuthenticated = useAccountStore((state) => state.isAuthenticated);
-	const { data: subscription } = useSubscription();
+	const { data: subscription, isPending } = useSubscription();
+
+	// Pending only: a failed query still renders the page (PlansSection hides its cards on its own).
+	if (isAuthenticated && isPending) return null;
+	if (isPaygPlan(subscription?.tier)) return <Navigate to="/top-up" replace />;
 
 	return (
 		<div className="container mx-auto px-4 py-8">
