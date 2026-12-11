@@ -15,3 +15,6 @@ onlyBuiltDependencies:
 # of the project doing the install and shared takes thirdweb as a peer dep it never installs.
 patchedDependencies:
   thirdweb@5.120.0: src/shared/patches/thirdweb@5.120.0.patch
+
+overrides:
+  katex: ^0.18.2
