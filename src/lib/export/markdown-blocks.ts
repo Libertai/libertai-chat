@@ -23,13 +23,18 @@ const FENCE_RE = /^\s{0,3}(`{3,}|~{3,})\s*([A-Za-z0-9_+-]*)\s*$/;
 // Strip the most common inline markdown markers from a span of text so the office formats show clean
 // prose rather than literal `**`, `_`, backticks and link syntax. Conservative on purpose.
 export function stripInlineMarkdown(text: string): string {
+	const codeSpans: string[] = [];
 	return text
+		.replace(/`([^`]+)`/g, (_, code: string) => {
+			codeSpans.push(code);
+			return `\uE000${codeSpans.length - 1}\uE001`;
+		})
 		.replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1") // images -> alt text
 		.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1") // links -> link text
 		.replace(/(\*\*|__)(.*?)\1/g, "$2") // bold
 		.replace(/(\*|_)(.*?)\1/g, "$2") // italic
-		.replace(/`([^`]+)`/g, "$1") // inline code
-		.trim();
+		.trim()
+		.replace(/\uE000(\d+)\uE001/g, (_, index: string) => codeSpans[Number(index)]);
 }
 
 // Indentation depth -> list nesting level (2 spaces per level, clamped).

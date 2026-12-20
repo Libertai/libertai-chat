@@ -9,6 +9,12 @@ describe("stripInlineMarkdown", () => {
 	it("reduces links and images to their text/alt", () => {
 		expect(stripInlineMarkdown("see [docs](https://x.com) and ![alt](img.png)")).toBe("see docs and alt");
 	});
+
+	it("keeps underscores inside inline code intact", () => {
+		expect(stripInlineMarkdown("Use `max_tokens` and `top_p` to control **output**.")).toBe(
+			"Use max_tokens and top_p to control output.",
+		);
+	});
 });
 
 describe("parseMarkdownBlocks", () => {
